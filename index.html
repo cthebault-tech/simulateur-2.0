@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Simulateur rentabilité</title>
+</head>
+<body>
+
+<h1>Simulateur rentabilité</h1>
+<div id="liveStatusBanner">Chargement...</div>
+
+<script>
+let baseData = [];
+
+function g(id){ return document.getElementById(id); }
+
+async function loadData(){
+  const banner = g('liveStatusBanner');
+
+  function setBanner(text, ok=true){
+    if(!banner) return;
+    banner.textContent = text;
+    banner.style.background = ok ? '#ecfdf5' : '#fef2f2';
+    banner.style.color = ok ? '#166534' : '#991b1b';
+  }
+
+  try{
+    const res = await fetch('/.netlify/functions/sheet', { cache:'no-store' });
+
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const payload = await res.json();
+    baseData = Array.isArray(payload.rows) ? payload.rows : [];
+
+    if(!baseData.length) throw new Error('No data');
+
+    console.log("DATA LOADED", baseData.length);
+
+    setBanner(`✅ Base live connectée · ${baseData.length} lignes`, true);
+
+  }catch(e){
+    console.error(e);
+    setBanner("⚠️ Base live indisponible", false);
+  }
+}
+
+loadData();
+</script>
+
+</body>
+</html>
